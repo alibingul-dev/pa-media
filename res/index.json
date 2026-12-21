@@ -1,35 +1,4 @@
 {
- "updated": "2026-12-19T10:40:22Z",
- "days": [
-  {
-   "day": "2026-12-19",
-   "code": "Anonim RES #5",
-   "score": 67,
-   "class": "S"
-  },
-  {
-   "day": "2026-12-18",
-   "code": "Anonim RES #4",
-   "score": 67,
-   "class": "M"
-  },
-  {
-   "day": "2026-12-17",
-   "code": "Anonim RES #3",
-   "score": 70,
-   "class": "M"
-  },
-  {
-   "day": "2026-12-16",
-   "code": "Anonim RES #1",
-   "score": 0,
-   "class": "M"
-  },
-  {
-   "day": "2026-12-15",
-   "code": "Anonim RES #2",
-   "score": 50,
-   "class": "M"
-  }
- ]
+ "updated": "2026-12-21T07:30:00Z",
+ "days": []
 }
