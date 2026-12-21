@@ -1,4 +1,11 @@
 {
- "updated": "2026-12-21T07:30:00Z",
- "days": []
+ "updated": "2026-12-21T07:30:05Z",
+ "days": [
+  {
+   "day": "2026-12-20",
+   "code": "Anonim RES #1",
+   "score": 7,
+   "class": "M"
+  }
+ ]
 }
