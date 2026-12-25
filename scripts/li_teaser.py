@@ -14,6 +14,7 @@ W, H = 1080, 1274
 GOLD, WHITE, GREY = (245, 196, 81), (240, 244, 250), (139, 150, 168)
 NOT_ADVICE = ["Descriptive analysis of published data, in a personal capacity.",
               "Not advice, not a forecast, and not a trading recommendation."]
+# approved formats only: axi-epias-data linkedin/formats.json (Ali, 25 Dec 2026)
 SERIES = {
     "gb": dict(mode="pages", pages=7, hold=1.0, cover_y=892, page_y=126, page_ms=1100, name="GREAT BRITAIN · DAY-END SCORECARD",
                q="How did this day compare?", a="All seven days on Power Analytics", big="Seven days.",
