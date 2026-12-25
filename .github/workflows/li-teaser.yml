@@ -5,7 +5,7 @@ name: li-teaser
 on:
   push:
     branches: [main]
-    paths: ["media/gb-*.mp4", "media/tr-*.mp4", "media/res-*.mp4", "dpf/why-*-en.mp4", "scripts/li_teaser.py", ".github/workflows/li-teaser.yml"]
+    paths: ["media/gb-*.mp4", "media/tr-*.mp4", "media/res-*.mp4", "dpf/fc-*-en.mp4", "scripts/li_teaser.py", ".github/workflows/li-teaser.yml"]
   workflow_dispatch:
 
 permissions:

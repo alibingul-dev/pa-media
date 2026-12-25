@@ -38,10 +38,12 @@ SERIES = {
                q="What did the errors cost?", a="Full scorecard on Power Analytics", big="One wind plant.", big2="What did it score?",
                all="The full scorecard is on Power Analytics.",
                foot=["Source: EPİAŞ Transparency Platform.", "One plant a day, picked at random, shown anonymously."] + NOT_ADVICE[:1] + ["Not investment advice."]),
-    "why": dict(mode="scenes", dir="dpf", suffix="-en", out="dpf/li-dpf-blur-%s.gif", clear=[6000], page_y=134, page_ms=1500,
-               name="TÜRKİYE · DAILY PRICE FORECAST", q="What made the gap?", a="Full answer on Power Analytics",
-               big="Forecast vs actual.", big2="What made the gap?", all="The full answer is on Power Analytics.",
-               foot=["Source: EPİAŞ Transparency Platform.", "This reviews a published price; it is not a new forecast."] + NOT_ADVICE[:1])}
+    "fc": dict(mode="hours", step=0, dir="dpf", suffix="-en", out="dpf/li-dpf-blur-%s.gif", cover_y=760, x0=0, x1=0,
+               name="TÜRKİYE · DAILY PRICE FORECAST", hide=[(215, 1274)], always=[], ahead=[],
+               q="Which hour costs most?", a="Full day on Power Analytics", big="24 hours.", big2="You saw nine.",
+               all="The full forecast is on Power Analytics.",
+               foot=["Source: EPİAŞ Transparency Platform.", "A statistical forecast, made before the real price was known.",
+                     "Published in a personal capacity. Not trading advice."])}
 
 
 def font(size, bold=True):
@@ -76,8 +78,8 @@ def build(kind, clip, day, out):
                     a = i
             assert 6 <= len(hold) <= 16, "layout changed: %d still pages" % len(hold)
         elif c["mode"] == "hours":
-            hold = [0] + [1 + c["step"] * h for h in range(24)]
-            assert len(files) == 1 + 24 * c["step"] + (2 if c["step"] == 1 else 0), "layout changed: %d frames" % len(files)
+            hold = [0] + [1 + c["step"] * h if c["step"] else int(35 + 4.2 * h) + 2 for h in range(24)]  # step 0: price forecast, 0.42 s an hour
+            assert len(files) == 406 if not c["step"] else len(files) == 1 + 24 * c["step"] + (2 if c["step"] == 1 else 0), "layout changed: %d frames" % len(files)
         else:
             hold = [i for i in range(len(pts) - 1) if pts[i + 1] - pts[i] >= c["hold"] - .01] + [len(pts) - 1]
             assert len(hold) >= c["pages"] + 2, "layout changed: %d held pages" % len(hold)  # cover, pages, closing
@@ -143,7 +145,8 @@ def build(kind, clip, day, out):
             seq += [(page(n0, .3), 120), (strip(page(n0, .7), .5), 120)]
             seq += [(strip(page(n)), c["page_ms"]) for n in range(n0, len(hold) - 1)]
         else:
-            seq = [(hour(0), 1500)] + [(hour(h), 480) for h in range(1, 8)] + [(hour(8), 3000)]
+            seq = [(cover(), 5000)] if "cover_y" in c else []
+            seq += [(hour(0), 1500)] + [(hour(h), 480) for h in range(1, 8)] + [(hour(8), 3000)]
             seq += [(hour(9, .15), 160), (strip(hour(9, .5), .5), 160)] + [(strip(hour(h, 1)), 440) for h in range(9, 24)]
         seq.append((closing(), 9000))
         lines = []
