@@ -1,6 +1,7 @@
 """LinkedIn teaser GIF: first page clear, the other pages blurred under a fixed strip, then a closing page.
 (Ali, 25 Dec 2026.) Usage: li_teaser.py <media dir>   Builds media/li-<series>-<date>.gif for the newest
-gb-<date>.mp4 (GB day-end, seven days) and tr-<date>.mp4 (Türkiye day-end, 24 hours) if it is missing.
+clip of each series in SERIES (day-end and next-day outlook) if it is missing.
+mode "pages": first page clear, the other pages blurred; "hours": the first nine hours clear, the rest blurred.
 The site never uses these files; it keeps showing the full clips."""
 import glob, os, re, shutil, subprocess, sys, tempfile
 from datetime import date, timedelta
@@ -13,14 +14,25 @@ GOLD, WHITE, GREY = (245, 196, 81), (240, 244, 250), (139, 150, 168)
 NOT_ADVICE = ["Descriptive analysis of published data, in a personal capacity.",
               "Not advice, not a forecast, and not a trading recommendation."]
 SERIES = {
-    "gb": dict(pages=7, hold=1.0, cover_y=892, page_y=126, page_ms=1100, name="GREAT BRITAIN · DAY-END SCORECARD",
+    "gb": dict(mode="pages", pages=7, hold=1.0, cover_y=892, page_y=126, page_ms=1100, name="GREAT BRITAIN · DAY-END SCORECARD",
                q="How did this day compare?", a="All seven days on Power Analytics", big="Seven days.",
                all="All seven are on Power Analytics.", foot=["Source: Elexon Insights."] + NOT_ADVICE),
-    "tr": dict(pages=24, hold=0.6, cover_y=818, page_y=134, page_ms=440, name="TÜRKİYE · DAY-END SCORECARD",
+    "tr": dict(mode="pages", pages=24, hold=0.6, cover_y=818, page_y=134, page_ms=440, name="TÜRKİYE · DAY-END SCORECARD",
                q="What set the price here?", a="All 24 hours on Power Analytics", big="24 hours.",
                all="All 24 are on Power Analytics.",
                foot=["Source: EPİAŞ Transparency Platform. PTF = day-ahead market price.",
-                     "*Unlicensed = consumption − licensed generation, derived. Türkiye time."] + NOT_ADVICE)}
+                     "*Unlicensed = consumption − licensed generation, derived. Türkiye time."] + NOT_ADVICE),
+    "tr-outlook": dict(mode="hours", step=1, name="TÜRKİYE · DAY-AHEAD OUTLOOK", x0=107, x1=1015,
+               hide=[(118, 1274)], always=[(1140, 1274)], ahead=[(975, 1040)],
+               q="When is net load lowest?", a="Full day on Power Analytics", big="24 hours.", big2="You saw nine.",
+               all="The full day is on Power Analytics.",
+               foot=["Source: EPİAŞ Transparency Platform. Net load = load plan − wind − solar.",
+                     "Descriptive analysis of published data, in a personal capacity.", "Not advice, not a price forecast."]),
+    "gb-outlook": dict(mode="hours", step=3, name="GREAT BRITAIN · DAY-AHEAD OUTLOOK", x0=0, x1=0,
+               hide=[(285, 1274)], always=[], ahead=[],
+               q="Which hour is the windiest?", a="Full day on Power Analytics", big="24 hours.", big2="You saw nine.",
+               all="The full day is on Power Analytics.",
+               foot=["Source: Elexon Insights, transmission-connected wind forecast."] + NOT_ADVICE)}
 
 
 def font(size, bold=True):
@@ -45,8 +57,12 @@ def build(kind, clip, day, out):
         pts = [float(x.strip(",")) for x in probe.split()]
         files = sorted(glob.glob(tmp + "/f*.png"))
         assert len(files) == len(pts), "frame count"
-        hold = [i for i in range(len(pts) - 1) if pts[i + 1] - pts[i] >= c["hold"] - .01] + [len(pts) - 1]
-        assert len(hold) >= c["pages"] + 2, "layout changed: %d held pages" % len(hold)  # cover, pages, closing
+        if c["mode"] == "hours":
+            hold = [0] + [1 + c["step"] * h for h in range(24)]
+            assert len(files) == 1 + 24 * c["step"] + (2 if c["step"] == 1 else 0), "layout changed: %d frames" % len(files)
+        else:
+            hold = [i for i in range(len(pts) - 1) if pts[i + 1] - pts[i] >= c["hold"] - .01] + [len(pts) - 1]
+            assert len(hold) >= c["pages"] + 2, "layout changed: %d held pages" % len(hold)  # cover, pages, closing
         rd = lambda i: cv2.cvtColor(cv2.imread(files[i]), cv2.COLOR_BGR2RGB)
         cover_src = rd(hold[0])
         assert cover_src.shape[:2] == (H, W), "size changed: %s" % (cover_src.shape,)
@@ -74,11 +90,11 @@ def build(kind, clip, day, out):
             im = Image.new("RGB", (W, H), tuple(int(x) for x in cover_src[H - 6, 6]))
             d = ImageDraw.Draw(im)
             st = day - timedelta(days=6)
-            when = f"{day.day} {day:%B %Y}" if kind == "tr" else f"{st.day} {st:%B} to {day.day} {day:%B %Y}"
+            when = f"{day.day} {day:%B %Y}" if kind != "gb" else f"{st.day} {st:%B} to {day.day} {day:%B %Y}"
             d.text((66, 58), c["name"], font=font(40), fill=WHITE)
             d.text((66, 112), when, font=font(32, False), fill=GREY)
-            d.text((66, 400), c["big"], font=font(92), fill=WHITE)
-            d.text((66, 508), "You saw one.", font=font(92), fill=GOLD)
+            d.text((66, 400), c["big"], font=font(92 if len(c["big"]) < 16 else 80), fill=WHITE)
+            d.text((66, 508), c.get("big2", "You saw one."), font=font(92 if len(c.get("big2", "")) < 16 else 80), fill=GOLD)
             d.text((66, 668), c["all"], font=font(46, False), fill=WHITE)
             d.text((66, 744), "Link in the post.", font=font(46), fill=GOLD)
             d.text((66, 826), "alibingul-dev.github.io/power-analytics", font=font(34, False), fill=GREY)
@@ -86,8 +102,27 @@ def build(kind, clip, day, out):
                 d.text((66, 1220 - 38 * (len(c["foot"]) - n)), t, font=font(26, False), fill=GREY)
             return np.array(im)
 
-        seq = [(cover(), 6000), (page(1, .3), 120), (strip(page(1, .7), .5), 120)]
-        seq += [(strip(page(n)), c["page_ms"]) for n in range(1, c["pages"])] + [(closing(), 9000)]
+        def hour(h, k=None):  # k None: clear so far; else how far the blur has come in
+            a = rd(hold[1 + h])
+            o, b = a.copy(), blur(a, 30)
+            for y0, y1 in c["always"]:
+                o[y0:y1] = b[y0:y1]
+            x = int(c["x0"] + (h + 1) * (c["x1"] - c["x0"]) / 24)
+            for y0, y1 in c["ahead"]:
+                o[y0:y1, x:] = b[y0:y1, x:]
+            if k is not None:
+                b = blur(a, 8 + 34 * k)
+                for y0, y1 in c["hide"]:
+                    o[y0:y1] = b[y0:y1]
+            return o
+
+        if c["mode"] == "pages":
+            seq = [(cover(), 6000), (page(1, .3), 120), (strip(page(1, .7), .5), 120)]
+            seq += [(strip(page(n)), c["page_ms"]) for n in range(1, c["pages"])]
+        else:
+            seq = [(hour(0), 1500)] + [(hour(h), 480) for h in range(1, 8)] + [(hour(8), 3000)]
+            seq += [(hour(9, .15), 160), (strip(hour(9, .5), .5), 160)] + [(strip(hour(h, 1)), 440) for h in range(9, 24)]
+        seq.append((closing(), 9000))
         lines = []
         for n, (a, ms) in enumerate(seq):
             Image.fromarray(a).save("%s/o%02d.png" % (tmp, n))
@@ -108,17 +143,22 @@ def build(kind, clip, day, out):
 
 if __name__ == "__main__":
     media, failed = sys.argv[1], False
-    for kind in SERIES:
-        days = sorted(m.group(1) for m in (re.fullmatch(kind + r"-(\d{4}-\d{2}-\d{2})\.mp4", f) for f in os.listdir(media)) if m)
+    if len(sys.argv) == 5:  # <media> <kind> <clip or GIF> <date>: build this one again even if it exists (gb-outlook, per attempt)
+        kind, clip, d = sys.argv[2:]
+        build(kind, clip, date.fromisoformat(d), os.path.join(media, "li-%s-%s.gif" % (kind, d)))
+        sys.exit(0)
+    for kind, c in SERIES.items():
+        days = sorted(m.group(1) for m in (re.fullmatch(re.escape(kind) + r"-(\d{4}-\d{2}-\d{2})\.mp4", f) for f in os.listdir(media)) if m)
         if not days:
             continue
-        out = os.path.join(media, "li-%s-%s.gif" % (kind, days[-1]))
+        d = days[-1]
+        out = os.path.join(media, "li-%s-%s.gif" % (kind, d))
         if os.path.exists(out):
             print("exists", out)
             continue
         try:
-            build(kind, os.path.join(media, "%s-%s.mp4" % (kind, days[-1])), date.fromisoformat(days[-1]), out)
-        except Exception as ex:  # one series never blocks the other; the publisher then posts the normal version
+            build(kind, os.path.join(media, "%s-%s.mp4" % (kind, d)), date.fromisoformat(d), out)
+        except Exception as ex:  # one series never blocks the others; the publisher then posts the normal version
             failed = True
             print("::error::%s teaser: %s" % (kind, ex))
     sys.exit(1 if failed else 0)
