@@ -35,7 +35,7 @@ SERIES = {
                q="Which hour is the windiest?", a="Full day on Power Analytics", big="24 hours.", big2="You saw nine.",
                all="The full day is on Power Analytics.",
                foot=["Source: Elexon Insights, transmission-connected wind forecast."] + NOT_ADVICE),
-    "res": dict(mode="scenes", clear=[2500, 5500], page_y=150, page_ms=1500, name="TÜRKİYE · WIND IMBALANCE SCORECARD",
+    "res": dict(mode="scenes", clear=[2500, 5500], page_y=140, page_ms=1500, name="TÜRKİYE · WIND IMBALANCE SCORECARD",
                q="What did the errors cost?", a="Full scorecard on Power Analytics", big="One wind plant.", big2="What did it score?",
                all="The full scorecard is on Power Analytics.",
                foot=["Source: EPİAŞ Transparency Platform.", "One plant a day, picked at random, shown anonymously."] + NOT_ADVICE[:1] + ["Not investment advice."]),
