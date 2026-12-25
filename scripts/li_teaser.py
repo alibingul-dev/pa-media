@@ -63,7 +63,7 @@ def build(kind, clip, day, out):
         else:
             hold = [i for i in range(len(pts) - 1) if pts[i + 1] - pts[i] >= c["hold"] - .01] + [len(pts) - 1]
             assert len(hold) >= c["pages"] + 2, "layout changed: %d held pages" % len(hold)  # cover, pages, closing
-        rd = lambda i: cv2.cvtColor(cv2.imread(files[i]), cv2.COLOR_BGR2RGB)
+        rd = lambda i: cv2.cvtColor(cv2.imread(files[i]), cv2.COLOR_BGR2RGB)[:H]  # the source GIF is 1 px taller than its clip
         cover_src = rd(hold[0])
         assert cover_src.shape[:2] == (H, W), "size changed: %s" % (cover_src.shape,)
 
