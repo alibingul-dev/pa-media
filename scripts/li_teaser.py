@@ -17,30 +17,30 @@ NOT_ADVICE = ["Descriptive analysis of published data, in a personal capacity.",
 # approved formats only: axi-epias-data linkedin/formats.json (Ali, 25 Dec 2026)
 SERIES = {
     "gb": dict(mode="pages", pages=7, hold=1.0, cover_y=892, page_y=126, page_ms=1100, name="GREAT BRITAIN · DAY-END SCORECARD",
-               q="How did this day compare?", a="All seven days on Power Analytics", big="Seven days.",
+               q="How did this day compare?", a="All seven days, free on Power Analytics", big="Seven days.",
                all="All seven are on Power Analytics.", foot=["Source: Elexon Insights."] + NOT_ADVICE),
     "tr": dict(mode="pages", pages=24, hold=0.6, cover_y=818, page_y=134, page_ms=440, name="TÜRKİYE · DAY-END SCORECARD",
-               q="What set the price here?", a="All 24 hours on Power Analytics", big="24 hours.",
+               q="What set the price here?", a="All 24 hours, free on Power Analytics", big="24 hours.",
                all="All 24 are on Power Analytics.",
                foot=["Source: EPİAŞ Transparency Platform. PTF = day-ahead market price.",
                      "*Unlicensed = consumption − licensed generation, derived. Türkiye time."] + NOT_ADVICE),
     "tr-outlook": dict(mode="hours", step=1, name="TÜRKİYE · DAY-AHEAD OUTLOOK", x0=107, x1=1015,
                hide=[(118, 1274)], always=[(1140, 1274)], ahead=[(975, 1040)],
-               q="When is net load lowest?", a="Full day on Power Analytics", big="24 hours.", big2="You saw nine.",
+               q="When is net load lowest?", a="Full day, free on Power Analytics", big="24 hours.", big2="You saw nine.",
                all="The full day is on Power Analytics.",
                foot=["Source: EPİAŞ Transparency Platform. Net load = load plan − wind − solar.",
                      "Descriptive analysis of published data, in a personal capacity.", "Not advice, not a price forecast."]),
     "gb-outlook": dict(mode="hours", step=3, name="GREAT BRITAIN · DAY-AHEAD OUTLOOK", x0=0, x1=0,
                hide=[(285, 1274)], always=[], ahead=[],
-               q="Which hour is the windiest?", a="Full day on Power Analytics", big="24 hours.", big2="You saw nine.",
+               q="Which hour is the windiest?", a="Full day, free on Power Analytics", big="24 hours.", big2="You saw nine.",
                all="The full day is on Power Analytics.",
                foot=["Source: Elexon Insights, transmission-connected wind forecast."] + NOT_ADVICE),
     "res": dict(mode="scenes", clear=[2500, 5500], page_y=140, page_ms=1500, name="TÜRKİYE · WIND IMBALANCE SCORECARD",
-               q="What did the errors cost?", a="Full scorecard on Power Analytics", big="One wind plant.", big2="What did it score?",
+               q="What did the errors cost?", a="Full scorecard, free on Power Analytics", big="One wind plant.", big2="What did it score?",
                all="The full scorecard is on Power Analytics.",
                foot=["Source: EPİAŞ Transparency Platform.", "One plant a day, picked at random, shown anonymously."] + NOT_ADVICE[:1] + ["Not investment advice."]),
     "why": dict(mode="scenes", dir="dpf", suffix="-en", out="dpf/li-dpf-blur-%s.gif", clear=[6000], page_y=134, page_ms=1500,
-               name="TÜRKİYE · DAILY PRICE FORECAST", q="What made the gap?", a="Full answer on Power Analytics",
+               name="TÜRKİYE · DAILY PRICE FORECAST", q="What made the gap?", a="Full answer, free on Power Analytics",
                big="Forecast vs actual.", big2="What made the gap?", all="The full answer is on Power Analytics.",
                foot=["Source: EPİAŞ Transparency Platform.", "This reviews a published price; it is not a new forecast."] + NOT_ADVICE[:1])}
 
@@ -115,7 +115,7 @@ def build(kind, clip, day, out):
             d.text((66, 400), c["big"], font=font(92 if len(c["big"]) < 16 else 80), fill=WHITE)
             d.text((66, 508), c.get("big2", "You saw one."), font=font(92 if len(c.get("big2", "")) < 16 else 80), fill=GOLD)
             d.text((66, 668), c["all"], font=font(46, False), fill=WHITE)
-            d.text((66, 744), "Link in the post.", font=font(46), fill=GOLD)
+            d.text((66, 744), "Free, no sign-up. Link in the post.", font=font(46), fill=GOLD)
             d.text((66, 826), "alibingul-dev.github.io/power-analytics", font=font(34, False), fill=GREY)
             for n, t in enumerate(c["foot"]):
                 d.text((66, 1220 - 38 * (len(c["foot"]) - n)), t, font=font(26, False), fill=GREY)
