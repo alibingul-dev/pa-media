@@ -2,10 +2,8 @@ name: li-teaser
 
 # LinkedIn teaser GIFs (Ali, 25 Dec 2026): one li-*.gif per series in li_teaser.py, built from the
 # newest clips as soon as they arrive. No teaser = the publisher posts the normal version.
+# Off since 27 Dec 2026 (Ali: "blur kalksın"): LinkedIn posts carry the open GIFs. By hand only.
 on:
-  push:
-    branches: [main]
-    paths: ["media/gb-*.mp4", "media/tr-*.mp4", "media/res-*.mp4", "dpf/why-*-en.mp4", "scripts/li_teaser.py", ".github/workflows/li-teaser.yml"]
   workflow_dispatch:
 
 permissions:
